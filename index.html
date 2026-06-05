@@ -214,12 +214,6 @@
   .pill:hover{border-color:var(--gold);}
   .pill[aria-pressed="true"]{background:var(--oxblood);color:var(--cream);border-color:var(--oxblood);}
   .pill.decline[aria-pressed="true"]{background:var(--taupe);border-color:var(--taupe);}
-  .guests{max-height:0;opacity:0;overflow:hidden;margin-top:-20px;transition:max-height .45s var(--ease),opacity .35s var(--ease),margin-top .45s var(--ease);}
-  .guests.show{max-height:120px;opacity:1;margin-top:0;}
-  .stepper{display:inline-flex;align-items:center;border:1px solid var(--gold-soft);width:fit-content;}
-  .stepper button{width:44px;height:42px;background:transparent;border:none;color:var(--oxblood);font-size:21px;line-height:1;cursor:pointer;font-family:'EB Garamond',serif;transition:background .25s var(--ease);}
-  .stepper button:hover{background:rgba(169,136,80,.12);}
-  .stepper .count{min-width:52px;text-align:center;font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums;}
   .rsvp-alt{font-size:11px;letter-spacing:.03em;color:var(--taupe);text-align:center;margin-top:-4px;}
   .rsvp-alt a{color:var(--gold);text-decoration:none;border-bottom:1px solid var(--gold-soft);padding-bottom:1px;}
   .thanks{display:none;flex-direction:column;align-items:center;gap:15px;margin-top:24px;}
@@ -336,14 +330,6 @@
             <button type="button" class="pill decline" data-val="Declines" aria-pressed="false">Regretfully decline</button>
           </div>
         </div>
-        <div class="field guests" id="guestsField">
-          <label>How many will attend?</label>
-          <div class="stepper">
-            <button type="button" id="gMinus" aria-label="One fewer guest">&minus;</button>
-            <span class="count" id="guestsCount" aria-live="polite">1</span>
-            <button type="button" id="gPlus" aria-label="One more guest">+</button>
-          </div>
-        </div>
         <div class="field">
           <label for="rsvpMsg">A note for us (optional)</label>
           <textarea id="rsvpMsg" rows="2" placeholder="Anything you'd like us to know"></textarea>
@@ -414,20 +400,12 @@
     document.getElementById('rsvpSide').value = sideLabel;
 
     const pills = [...form.querySelectorAll('.pill')];
-    const guestsField = document.getElementById('guestsField');
     let attending = '';
     pills.forEach(p=>p.addEventListener('click', ()=>{
       pills.forEach(x=>x.setAttribute('aria-pressed','false'));
       p.setAttribute('aria-pressed','true');
       attending = p.dataset.val;
-      guestsField.classList.toggle('show', attending==='Accepts');
     }));
-
-    const countEl = document.getElementById('guestsCount');
-    let n = 1;
-    const setN = v=>{ n = Math.max(1, Math.min(20, v)); countEl.textContent = n; };
-    document.getElementById('gMinus').addEventListener('click', ()=>setN(n-1));
-    document.getElementById('gPlus').addEventListener('click', ()=>setN(n+1));
 
     const submitBtn = document.getElementById('rsvpSubmit');
     const lbl = submitBtn.querySelector('.lbl');
@@ -440,7 +418,7 @@
       lbl.textContent = 'Sending…'; submitBtn.disabled = true;
       const data = new URLSearchParams({
         name, attending,
-        guests: attending==='Accepts' ? String(n) : '0',
+        guests: attending==='Accepts' ? '1' : '0',
         side: sideLabel,
         message: document.getElementById('rsvpMsg').value.trim()
       });
